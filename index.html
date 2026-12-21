@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Драматург Владимир Жеребцов — официальный сайт</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="description"
+        content="Официальный сайт драматурга Владимира Жеребцова. Биография, тексты пьес для скачивания и контакты для театров и режиссеров.">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        /* Базовые настройки и красивый театральный фон */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+            color: #1a1a1a;
+            /* Первый слой — тёмная вуаль (0.55 = 55% затемнения), второй слой — ваша картинка */
+            background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+                url('stage.png') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .container {
+            width: 65%;
+            min-height: 78vh;
+            /* подобрано под высоту Биографии, чтобы лист не сжимался в Контактах и не давал скролл */
+            margin: 25px auto;
+            background: rgba(253, 251, 247, 0.80);
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            /* было 30px */
+        }
+
+        header h1 {
+            margin: 0;
+            font-family: 'Playfair Display', 'Georgia', serif;
+            /* благородный шрифт с засечками */
+            font-size: 40px;
+            /* увеличили с 32px до 40px */
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: 0.8px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            font-style: italic;
+            color: #3a3a3a;
+            font-size: 22px;
+        }
+
+        /* Кнопки переключения 3 разделов */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #b8b0a2;
+            /* было #e0dcd3 — теперь линия чётко читается */
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: 1px solid #7a2835;
+            background: transparent;
+            color: #7a2835;
+            cursor: pointer;
+            font-family: 'Arial', sans-serif;
+            font-size: 15px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            background: #f4ecee;
+        }
+
+        .tab-btn.active {
+            background: #7a2835;
+            /* Благородный бордовый оттенок */
+            color: #ffffff;
+        }
+
+        /* Убираем внутренний скролл — блок будет тянуться по высоте списка, а скролл станет общим */
+        #plays {
+            max-height: none;
+            overflow-y: visible;
+            padding-right: 0;
+        }
+
+        /* Внутренние страницы */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Стили для раздела Биография */
+        .bio-wrapper {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .bio-photo {
+            width: 240px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 6px;
+            background-color: #e5e0d8;
+            flex-shrink: 0;
+        }
+
+        .bio-text {
+            line-height: 1.7;
+            font-size: 17px;
+        }
+
+        .bio-text p:first-child {
+            margin-top: 0;
+        }
+
+        /* Стили для раздела Пьесы */
+        .play-item {
+            padding: 16px 24px;
+            border: 1px solid #e6e1d6;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-item:hover {
+            border-color: #c8bfb0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .play-info {
+            display: flex;
+            align-items: center;
+            /* выравнивает название и год строго по одной центральной оси */
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .play-info h3 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: bold;
+            line-height: 1.2;
+            color: #1a1a1a;
+        }
+
+        .play-year {
+            font-size: 18px;
+            /* увеличили с 16px до 18px */
+            font-weight: normal;
+            line-height: 1.2;
+            color: #333333;
+            /* насыщенный тёмно-графитовый цвет — читается максимально чётко */
+            margin-left: 0;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 9px 22px;
+            background: #2c2c2c;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            border-radius: 4px;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .download-btn:hover {
+            background: #7a2835;
+        }
+
+        /* Подзаголовок для раздела внутри списка пьес */
+        .plays-sub-title {
+            font-family: 'Georgia', serif;
+            font-size: 20px;
+            /* уменьшили с 24px до 20px */
+            font-weight: bold;
+            text-align: center;
+            /* выравниваем по центру */
+            color: #7a2835;
+            margin: 35px 0 18px 0;
+            padding-top: 22px;
+            border-top: 1px solid #d6cfc2;
+        }
+
+        /* Стили для раздела Контакты */
+        #contacts.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 60px;
+            box-sizing: border-box;
+            /* чтобы отступ 60px входил внутрь высоты, а не прибавлялся к ней */
+        }
+
+        .contacts-box {
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .email-wrapper {
+            display: flex;
+            flex-direction: column;
+            /* ставим кнопку строго под адресом почты */
+            align-items: center;
+            gap: 18px;
+            /* аккуратный отступ между почтой и кнопкой */
+        }
+
+        .copy-btn {
+            padding: 8px 14px;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            color: #7a2835;
+            background: transparent;
+            border: 1px solid #7a2835;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: #7a2835;
+            color: #ffffff;
+        }
+
+        .copy-btn.copied {
+            background: #2e6b3e;
+            border-color: #2e6b3e;
+            color: #ffffff;
+        }
+
+        .contacts-text {
+            font-size: 21px;
+            line-height: 1.6;
+            color: #2c2c2c;
+            max-width: 650px;
+            margin: 0 auto 24px auto;
+        }
+
+        .contacts-email {
+            display: inline-block;
+            font-size: 28px;
+            font-weight: bold;
+            color: #7a2835;
+            text-decoration: none;
+            border-bottom: 2px solid rgba(122, 40, 53, 0.35);
+            padding-bottom: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .contacts-email:hover {
+            color: #521821;
+            border-bottom-color: #7a2835;
+        }
+
+        /* Адаптация под смартфоны */
+        @media (max-width: 650px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            .bio-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .bio-photo {
+                width: 100%;
+                max-width: 280px;
+            }
+
+            .play-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Владимир Жеребцов</h1>
+            <p>Официальный сайт драматурга</p>
+        </header>
+
+        <!-- Навигация -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="openPage('bio', this)">Об авторе</button>
+            <button class="tab-btn" onclick="openPage('plays', this)">Пьесы</button>
+            <button class="tab-btn" onclick="openPage('contacts', this)">Контакты</button>
+        </nav>
+
+        <!-- 1. Биография -->
+        <section id="bio" class="page-content active">
+            <div class="bio-wrapper">
+                <!-- Положите фото рядом с index.html и назовите его photo.jpg -->
+                <img src="photo.jpg" alt="Фотография драматурга" class="bio-photo">
+                <div class="bio-text">
+                    <p>Жеребцов Владимир Валерьевич родился 9 октября 1968 года в городе Стерлитамаке (Башкирия).<br>
+                        В 1985 - 1993 годах учился в Санкт-Петербургском электротехническом университете.<br> После его
+                        окончания вернулся на родину и работал журналистом в газете «Стерлитамакский рабочий».<br>
+                        С 2012 по 2015 являлся её главным редактором.</p>
+                    <p>В 1995 состоялась премьера первой пьесы «Этот город не дает мне уснуть» в Молодежном театре
+                        города Уфы.<br> В 1999 в Стерлитамаке поставили «Театр одного зрителя», а в 2001 в городе Сибае
+                        «Полуденную пару». <br>Затем были: «Потомок» в Волгограде, «Солдатики», «Театр одного зрителя» и
+                        тот же «Потомок» в Москве<br> (в театре под руководством Олега Табакова и в театре на Малой
+                        Бронной), постановки в Ростове, Уфе, Кургане, Калининграде, Владивостоке, Челябинске, Туле,
+                        Киеве, Чикаго и многих других городах. <br>В числе последних постановок - премьеры в эстонском
+                        театре города Раквере, а также в Московском Губернском театре под руководством Сергея Безрукова.
+                        Всего на сценах профессиональных театров состоялось около 60 спектаклей по пьесам Владимира
+                        Жеребцова.</p>
+                    <p>Награжден премией журнала «Современная драматургия» за пьесу «Потомок», лауреат Всероссийских
+                        конкурсов драматургов за пьесу «Предатель» и пьесу «Партнер». По пьесе «Подсобное хозяйство»
+                        (Солдатики) снят короткометражный фильм (режиссер Е. Анашкин). В 2008 году спектакль Киевского
+                        театра Леси Украинки «Солдатики» принимал участие в фестивале «Новая Европейская пьеса»,
+                        г.Висбаден (Германия). Участник всероссийских драматургических семинаров.<br> Пьеса «Памятник»
+                        стала победителем Всероссийского драматургического конкурса «Действующие лица 2010», а пьеса
+                        «Полтора стиха» вошла в шорт-лист «Действующие Лица-2011». <br>Один из постоянных экспертов
+                        Уфимского центра современной драматургии и режиссуры.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Пьесы -->
+        <section id="plays" class="page-content">
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Полуденная пара</h3>
+                    <span class="play-year">1997 г.</span>
+                </div>
+                <a href="para.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Театр одного зрителя</h3>
+                    <span class="play-year">1999 г.</span>
+                </div>
+                <a href="zritel.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <!-- Шаблон для остальных пьес — просто скопируйте и подставьте название, год и имя файла -->
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Потомок</h3>
+                    <span class="play-year">2001 г.</span>
+                </div>
+                <a href="potomok.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Чморик (Подсобное хозяйство)</h3>
+                    <span class="play-year">2003 г.</span>
+                </div>
+                <a href="hozaistvo.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Поцелуй</h3>
+                    <span class="play-year">2004 г.</span>
+                </div>
+                <a href="pocelui.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Предатель</h3>
+                    <span class="play-year">2005 г.</span>
+                </div>
+                <a href="predatel.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Партнер</h3>
+                    <span class="play-year">2006 г.</span>
+                </div>
+                <a href="partner.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Пустите в гости!</h3>
+                    <span class="play-year">2007 г.</span>
+                </div>
+                <a href="gosti.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Полеты воздушного змея (Попутчики)</h3>
+                    <span class="play-year">2008 г.</span>
+                </div>
+                <a href="poputchiki.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Памятник (История одного недоразумения)</h3>
+                    <span class="play-year">2010 г.</span>
+                </div>
+                <a href="pamyatnik.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Полтора стиха</h3>
+                    <span class="play-year">2011 г.</span>
+                </div>
+                <a href="poltora_stiha.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Позвоночница (Телефонная книга)</h3>
+                    <span class="play-year">2012 г.</span>
+                </div>
+                <a href="pozvonochnica_2012.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Пикничок</h3>
+                    <span class="play-year">2013 г.</span>
+                </div>
+                <a href="piknik.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Пейзаж с кентавром</h3>
+                    <span class="play-year">2014 г.</span>
+                </div>
+                <a href="peizaj_2014.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Погоня за дураком</h3>
+                    <span class="play-year">2016 г.</span>
+                </div>
+                <a href="pogonya_2016.doc" download class="download-btn">Скачать</a>
+            </div>
+
+            <!-- ...здесь заканчиваются основные пьесы... -->
+
+            <!-- Отдельный подраздел в конце списка -->
+            <h2 class="plays-sub-title">Пьесы для детей</h2>
+
+            <div class="play-item">
+                <div class="play-info">
+                    <h3>Пельмени с Фёдором</h3>
+                    <span class="play-year">2004 г.</span>
+                </div>
+                <a href="pelmeni.doc" download class="download-btn">Скачать</a>
+            </div>
+
+        </section>
+
+        <!-- 3. Контакты -->
+        <section id="contacts" class="page-content">
+            <div class="contacts-box">
+                <p class="contacts-text">По вопросам постановки пьес, приобретения прав и сотрудничества с автором можно
+                    связаться по адресу:</p>
+                <div class="email-wrapper">
+                    <a href="mailto:Argamak.str@yandex.ru" class="contacts-email">Argamak.str@yandex.ru</a>
+                    <button type="button" class="copy-btn" onclick="copyEmail(this)">Скопировать</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function syncSectionHeights() {
+            const bio = document.getElementById('bio');
+            const contacts = document.getElementById('contacts');
+            const plays = document.getElementById('plays');
+
+            const wasHidden = !bio.classList.contains('active');
+            if (wasHidden) {
+                bio.style.visibility = 'hidden';
+                bio.style.display = 'block';
+            }
+
+            const bioHeight = bio.offsetHeight;
+
+            if (wasHidden) {
+                bio.style.display = '';
+                bio.style.visibility = '';
+            }
+
+            if (bioHeight > 0) {
+                contacts.style.minHeight = bioHeight + 'px';
+                plays.style.minHeight = bioHeight + 'px';
+            }
+        }
+
+        function openPage(pageId, btnElement) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            btnElement.classList.add('active');
+            syncSectionHeights();
+        }
+
+        function copyEmail(btn) {
+            navigator.clipboard.writeText('Argamak.str@yandex.ru').then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопировано';
+                btn.classList.add('copied');
+
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        window.addEventListener('load', syncSectionHeights);
+        window.addEventListener('resize', syncSectionHeights);
+    </script>
+
+</body>
+
+</html>
